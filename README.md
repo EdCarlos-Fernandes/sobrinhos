@@ -19,7 +19,7 @@ Portal de vagas de emprego que eu pensei e criei do zero em PHP e MySQL, como **
 
 **Conta do usuário**
 - Cadastro e login com a senha guardada como hash (`password_hash` e `password_verify`).
-- Consultas com *prepared statements* no login e na troca de senha.
+- Consultas com *prepared statements* no login, na troca de senha e na redefinição por token.
 - Esqueci minha senha: o sistema gera um token, envia o link de redefinição por e-mail com **PHPMailer** e apaga o token depois do uso.
 - Painel do usuário com resumo, configurações da conta e troca de senha.
 
@@ -56,7 +56,7 @@ A pasta `_config/`, com a conexão ao banco e os dados de envio de e-mail, **nã
 
 ## O que eu faria a seguir
 
-- Passar todas as consultas para *prepared statements*. A redefinição de senha por token ainda monta a consulta direto com o valor recebido.
+- Passar para *prepared statements* as consultas que ainda faltam, como a de "esqueci minha senha".
 - Trocar os números de exemplo do painel do usuário por dados do banco.
 - Unificar as versões do Bootstrap carregadas no layout.
 
