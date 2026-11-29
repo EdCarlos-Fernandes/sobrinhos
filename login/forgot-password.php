@@ -6,15 +6,17 @@ require_once "../source/EmailSender.php";
 if (isset($_POST['submit'])) {
     $email = $_POST['email'];
 
-    $sql = "SELECT * FROM tb_usuario WHERE email_user = '$email'";
-    $query = mysqli_query($conn, $sql);
-    $user = mysqli_fetch_assoc($query);
+    $stmt = mysqli_prepare($conn, "SELECT id FROM tb_usuario WHERE email_user = ?");
+    mysqli_stmt_bind_param($stmt, "s", $email);
+    mysqli_stmt_execute($stmt);
+    $user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
     if ($user) {
         $token = bin2hex(random_bytes(32));
 
-        $updateSql = "UPDATE tb_usuario SET reset_token = '$token' WHERE id = {$user['id']}";
-        mysqli_query($conn, $updateSql);
+        $updateStmt = mysqli_prepare($conn, "UPDATE tb_usuario SET reset_token = ? WHERE id = ?");
+        mysqli_stmt_bind_param($updateStmt, "si", $token, $user['id']);
+        mysqli_stmt_execute($updateStmt);
 
         $emailSender = new Email\EmailSender();
         $sent = $emailSender->sendPasswordResetEmail($email, $token);
