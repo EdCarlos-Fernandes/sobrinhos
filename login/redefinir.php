@@ -4,9 +4,11 @@ require_once '../_config/conx.php';
 if (isset($_GET['token'])) {
     $token = $_GET['token'];
 
-    $sql = "SELECT * FROM tb_usuario WHERE reset_token = '$token'";
-    $query = mysqli_query($conn, $sql);
-    $user = mysqli_fetch_assoc($query);
+    // consulta preparada: o token vem da URL e nunca entra direto no SQL
+    $stmt = mysqli_prepare($conn, "SELECT id FROM tb_usuario WHERE reset_token = ?");
+    mysqli_stmt_bind_param($stmt, "s", $token);
+    mysqli_stmt_execute($stmt);
+    $user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
     if (!$user) {
         echo "Token inválido ou expirado.";
@@ -17,8 +19,9 @@ if (isset($_GET['token'])) {
         $newPassword = $_POST['new_password'];
 
         $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
-        $updateSql = "UPDATE tb_usuario SET password_user = '$hashedPassword', reset_token = NULL WHERE id = {$user['id']}";
-        $updateQuery = mysqli_query($conn, $updateSql);
+        $updateStmt = mysqli_prepare($conn, "UPDATE tb_usuario SET password_user = ?, reset_token = NULL WHERE id = ?");
+        mysqli_stmt_bind_param($updateStmt, "si", $hashedPassword, $user['id']);
+        $updateQuery = mysqli_stmt_execute($updateStmt);
 
         if ($updateQuery) {
             echo "Senha redefinida com sucesso!";
